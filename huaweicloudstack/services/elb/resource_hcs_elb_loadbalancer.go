@@ -206,13 +206,20 @@ func ResourceLoadBalancerV3() *schema.Resource {
 				},
 			},
 			"enterprise_project_id": {
-				Type:     schema.TypeString,
-				Optional: true,
-				Default:  "0",
-				ForceNew: true,
+				Type:             schema.TypeString,
+				Optional:         true,
+				ForceNew:         true,
+				Computed:         true,
+				DiffSuppressFunc: suppressEnterpriseProjectIDDiff,
 			},
 		},
 	}
+}
+
+// suppressEnterpriseProjectIDDiff treats an empty string and the default enterprise project ID "0" as the same
+// value, so a server that does not return the field cannot turn an explicit "0" into a replacement.
+func suppressEnterpriseProjectIDDiff(_, oldValue, newValue string, _ *schema.ResourceData) bool {
+	return (oldValue == "" && newValue == "0") || (oldValue == "0" && newValue == "")
 }
 
 func resourceElbV3AvailabilityZone(d *schema.ResourceData) []string {
@@ -370,6 +377,7 @@ func resourceLoadBalancerV3Read(_ context.Context, d *schema.ResourceData, meta 
 		d.Set("region", cfg.GetRegion(d)),
 		d.Set("autoscaling_enabled", lb.AutoScaling.Enable),
 		d.Set("min_l7_flavor_id", lb.AutoScaling.MinL7Flavor),
+		d.Set("enterprise_project_id", lb.EnterpriseProjectID),
 	)
 
 	for _, eip := range lb.Eips {
