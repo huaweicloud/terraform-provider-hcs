@@ -25,6 +25,21 @@ import (
 // Some parameters are only support creation in ver.3 API.
 var advancedParams = []string{"ports", "action"}
 
+// secgroupRulePortDiffSuppress suppresses the diff which would otherwise be produced by the port range value
+// of the rules created by the previous provider versions, to prevent those rules from being destroyed and
+// recreated after upgrading. The previous versions decoded the null port_range_* returned by the API as 0 and
+// stored it into the state, while the current version uses -1 as the default value to indicate the parameter
+// is not set.
+//
+// Only the legacy direction (0 or an absent value -> -1) is suppressed. The opposite direction (-1 -> 0) is a
+// real modification made by users and must still be handled as a new resource.
+func secgroupRulePortDiffSuppress(_ string, oldValue, newValue string, _ *schema.ResourceData) bool {
+	if newValue != "-1" {
+		return false
+	}
+	return oldValue == "" || oldValue == "0"
+}
+
 func ResourceNetworkingSecGroupRule() *schema.Resource {
 	return &schema.Resource{
 		CreateContext: resourceNetworkingSecGroupRuleCreate,
@@ -68,18 +83,20 @@ func ResourceNetworkingSecGroupRule() *schema.Resource {
 			},
 			// The port range parameters conflict with advanced parameters.
 			"port_range_min": {
-				Type:         schema.TypeInt,
-				Optional:     true,
-				ForceNew:     true,
-				Default:      -1,
-				RequiredWith: []string{"protocol"},
+				Type:             schema.TypeInt,
+				Optional:         true,
+				ForceNew:         true,
+				Default:          -1,
+				RequiredWith:     []string{"protocol"},
+				DiffSuppressFunc: secgroupRulePortDiffSuppress,
 			},
 			"port_range_max": {
-				Type:         schema.TypeInt,
-				Optional:     true,
-				ForceNew:     true,
-				Default:      -1,
-				RequiredWith: []string{"port_range_min"},
+				Type:             schema.TypeInt,
+				Optional:         true,
+				ForceNew:         true,
+				Default:          -1,
+				RequiredWith:     []string{"port_range_min"},
+				DiffSuppressFunc: secgroupRulePortDiffSuppress,
 			},
 			"ports": {
 				Type:       schema.TypeString,
