@@ -10,8 +10,8 @@ description: |-
 
 -> **NOTE:** This resource can only be used in HCS **8.5.0** and **later** version.
 
--> This resource is a one-time action resource for batch grant privileges to accounts. Deleting this resource will
-not clear the corresponding request record, but will only remove the resource information from the tfstate file.
+-> **NOTE:** This resource manages the database privileges of the specified users. Updating `users` adds or removes
+the corresponding privileges, and deleting this resource revokes the privileges of the configured users.
 
 Manages an RDS PostgreSQL database privilege resource within HuaweiCloudStack.
 
