@@ -232,6 +232,8 @@ The following arguments are supported:
   + `0`: Table names are stored as fixed and table names are case-sensitive.
   + `1`: Table names will be stored in lower case and table names are not case-sensitive.
 
+  -> **NOTE:** This parameter is only available for RDS for MySQL instances.
+
   Changing this parameter will create a new resource.
 
 * `param_group_id` - (Optional, String) Specifies the parameter group ID.
@@ -241,6 +243,12 @@ The following arguments are supported:
 
   Changing this parameter will create a new resource.
 
+* `switch_strategy` - (Optional, String) Specifies the database switchover policy.
+  + **reliability**: reliability first.
+  + **availability**: availability first.
+
+  Defaults to **reliability**.
+
 * `enterprise_project_id` - (Optional, String, ForceNew) Specifies the enterprise project id of the RDS instance.
 
   Changing this parameter will create a new resource.
@@ -249,6 +257,15 @@ The following arguments are supported:
 
 * `description` - (Optional, String) Specifies the description of the instance. The value consists of 0 to 64
   characters, including letters, digits, periods (.), underscores (_), and hyphens (-).
+
+* `maintain_begin` - (Optional, String) Specifies the time at which the maintenance time window starts, for example,
+  **22:00**.
+
+* `maintain_end` - (Optional, String) Specifies the time at which the maintenance time window ends, for example,
+  **01:00**.
+
+-> **NOTE:** For RDS for MySQL and RDS for PostgreSQL databases, the maintenance begin time and end time must be
+on the hour, and the interval between them must be one to four hours.
 
 * `tags` - (Optional, Map) A mapping of tags to assign to the RDS instance. Each tag is represented by one key-value
   pair.
@@ -415,7 +432,7 @@ $ terraform import hcs_rds_instance.instance_1 <id>
 
 Note that the imported state may not be identical to your resource definition, due to some attributes missing from the
 API response, security or some other reason. The missing attributes include: `db`, `restore`, `param_group_id`,
-, `availability_zone`. It is generally recommended running `terraform plan` after importing a RDS instance. You can
+`availability_zone`. It is generally recommended running `terraform plan` after importing a RDS instance. You can
 then decide if changes should be applied to the instance, or the resource definition should be updated to align with the
 instance. Also, you can ignore changes as below.
 

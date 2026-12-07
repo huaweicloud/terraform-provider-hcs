@@ -60,8 +60,9 @@ The following arguments are supported:
     **LOCK_TABLES**, **UNLOCK_TABLES**, **FLUSH**, **XA**.
 
 * `reserve_auditlogs` - (Optional, Bool) Specifies whether the historical audit logs will be reserved for some time
-  when SQL audit is disabled. It is valid only when SQL audit is **disabled**. Default to **true**.
-  - **true**. Indicates that historical audit logs are deleted after the audit log policy is disabled. 
+  when SQL audit is disabled. It is valid only when SQL audit is **disabled**. Defaults to **true**.
+  - **true**. Indicates that historical audit logs are retained for a period of time (delayed deletion) after the
+    audit log policy is disabled.
   - **false**. Indicates that historical audit logs are deleted when the audit log policy is disabled.
 
 ## Attribute Reference
