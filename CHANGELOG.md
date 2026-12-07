@@ -1,4 +1,9 @@
 # CHANGELOG
+## 2.4.30 (Dec 7, 2026) 
+
+- docs(RDS): add read replica instance docs and refine RDS doc notes
+- fix(vpc): suppress port range default diff to avoid rebuilding securit group rules after provider upgrade
+- fix(elb): keep enterprise_project_id of existing load balancers on upgrade
 
 ## 2.4.29 (Nov 9, 2026)
 
