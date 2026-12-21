@@ -1,4 +1,8 @@
 # CHANGELOG
+## 2.4.31 (Dec 21, 2026)
+
+- fix(vpc): skip port range diff suppression on create so Default -1 applies; correct port_range and protocol docs
+
 ## 2.4.30 (Dec 7, 2026) 
 
 - docs(RDS): add read replica instance docs and refine RDS doc notes
