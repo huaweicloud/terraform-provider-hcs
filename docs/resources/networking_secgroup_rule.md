@@ -62,14 +62,18 @@ The following arguments are supported:
   Changing this creates a new security group rule.
 
 * `protocol` - (Optional, String, ForceNew) Specifies the layer 4 protocol type, valid values are **tcp**, **udp**,
-  **icmp** and **icmpv6**. If omitted, the protocol means that all protocols are supported.
-  This is required if you want to specify a port range. Changing this creates a new security group rule.
+  **icmp**, **icmpv6**, or a numeric protocol number from `0` to `255`. If omitted, the protocol means that all
+  protocols are supported. This is required if you want to specify a port range. Changing this creates a new security group rule.
 
-* `port_range_min` - (Optional, Int, ForceNew) Specifies the lower part of the allowed port range, valid integer value
-  needs to be between `1` and `65,535`. Pass `-1` to indicate this value is not set. Changing this creates a new security group rule.
+* `port_range_min` - (Optional, Int, ForceNew) Specifies the lower part of the allowed port range. For **tcp** and **udp**
+  the valid value is between `1` and `65,535`. For **icmp** and **icmpv6** this field carries the ICMP type, valid value
+  is between `0` and `255` (`0` is legal, e.g. echo-reply). Pass `-1` or omit it to indicate this value is not set.
+  The range is enforced by the API per protocol, not by the schema. Changing this creates a new security group rule.
 
-* `port_range_max` - (Optional, Int, ForceNew) Specifies the higher part of the allowed port range, valid integer value
-  needs to be between `1` and `65,535`. Pass `-1` to indicate this value is not set. Changing this creates a new security group rule.
+* `port_range_max` - (Optional, Int, ForceNew) Specifies the higher part of the allowed port range. For **tcp** and **udp**
+  the valid value is between `1` and `65,535`. For **icmp** and **icmpv6** this field carries the ICMP code, valid value
+  is between `0` and `255`. Pass `-1` or omit it to indicate this value is not set.
+  The range is enforced by the API per protocol, not by the schema. Changing this creates a new security group rule.
 
 * `remote_ip_prefix` - (Optional, String, ForceNew) Specifies the remote CIDR, the value needs to be a valid CIDR (i.e.
   192.168.0.0/16). Changing this creates a new security group rule.
