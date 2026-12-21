@@ -31,12 +31,19 @@ var advancedParams = []string{"ports", "action"}
 // stored it into the state, while the current version uses -1 as the default value to indicate the parameter
 // is not set.
 //
-// Only the legacy direction (0 or an absent value -> -1) is suppressed. The opposite direction (-1 -> 0) is a
-// real modification made by users and must still be handled as a new resource.
-func secgroupRulePortDiffSuppress(_ string, oldValue, newValue string, _ *schema.ResourceData) bool {
+// Only the legacy direction (0 or empty -> -1) is suppressed for existing resources. The opposite direction
+// (-1 -> 0) is a real modification made by users and must still be handled as a new resource.
+//
+// For new resources (d.Id() == ""), we must NOT suppress, otherwise the Default: -1 won't be applied.
+func secgroupRulePortDiffSuppress(_ string, oldValue, newValue string, d *schema.ResourceData) bool {
+	// Don't suppress for new resources - let Default: -1 be applied
+	if d.Id() == "" {
+		return false
+	}
 	if newValue != "-1" {
 		return false
 	}
+	// Suppress for existing resources where old state has "0" or "" (both mean "no port")
 	return oldValue == "" || oldValue == "0"
 }
 
